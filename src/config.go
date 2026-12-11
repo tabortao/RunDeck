@@ -106,6 +106,32 @@ func (s *Store) Path() string   { return s.path }
 func (s *Store) LogDir() string { return s.logDir }
 func (s *Store) Dir() string    { return filepath.Dir(s.path) }
 
+// Revision identifies what is on disk now, so the running app can notice a
+// config written by another process.
+func (s *Store) Revision() string {
+	st, err := os.Stat(s.path)
+	if err != nil {
+		return "missing"
+	}
+	return fmt.Sprintf("%d-%d", st.ModTime().UnixNano(), st.Size())
+}
+
+// LoadError reads the config and reports what went wrong, unlike Load which
+// falls back to defaults.
+func (s *Store) LoadError() (Config, error) {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	data, err := os.ReadFile(s.path)
+	if err != nil {
+		return Config{Version: 1, Settings: defaultSettings()}, err
+	}
+	cfg, err := DecodeConfig(data)
+	if err != nil {
+		return Config{Version: 1, Settings: defaultSettings()}, err
+	}
+	return cfg, nil
+}
+
 // Load returns the config on disk, or defaults when it is missing or broken.
 func (s *Store) Load() Config {
 	s.mu.Lock()

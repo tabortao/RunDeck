@@ -80,6 +80,7 @@ type uiApp struct {
 	restoreCfg *ui.Signal[*Config]
 
 	lastLogVer  uint64
+	lastDisk    time.Time
 	lastTrayVer uint64
 	pickedOnce  bool
 	quitting    bool
@@ -188,6 +189,11 @@ func (a *uiApp) poll() {
 		delay = time.Second
 	}
 	a.c.After(delay, func() {
+		// Another program may have written config.json; adopt it.
+		if time.Since(a.lastDisk) > 1500*time.Millisecond {
+			a.lastDisk = time.Now()
+			a.mgr.RefreshFromDisk()
+		}
 		states, running := a.mgr.Snapshot()
 		ver := a.mgr.Version()
 		a.apply(states, running, ver)

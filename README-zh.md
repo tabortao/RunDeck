@@ -8,7 +8,7 @@
 
 ![RunDeck 中文界面](docs/images/UI-zh.webp)
 
-项目主页：<https://github.com/tabortao/RunDeck>
+项目主页：<https://github.com/tabortao/RunDeck> · 更新记录：[docs/ChangeLog.md](docs/ChangeLog.md)
 
 ## 功能
 

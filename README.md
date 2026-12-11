@@ -8,7 +8,7 @@ The problem it solves: a machine full of Python / Go / Node / whatever-else web 
 
 ![RunDeck](docs/images/UI-en.webp)
 
-Project home: <https://github.com/tabortao/RunDeck>
+Project home: <https://github.com/tabortao/RunDeck> · Changelog: [docs/ChangeLog.md](docs/ChangeLog.md)
 
 ## Features
 

@@ -78,13 +78,14 @@ type instance struct {
 
 // Manager owns the apps: their config, their processes and their logs.
 type Manager struct {
-	mu      sync.Mutex
-	store   *Store
-	cfg     Config
-	insts   map[string]*instance
-	order   []string
-	quit    bool
-	version uint64
+	mu        sync.Mutex
+	store     *Store
+	cfg       Config
+	insts     map[string]*instance
+	order     []string
+	quit      bool
+	version   uint64
+	configRev string
 }
 
 func newManager(store *Store) *Manager {
@@ -93,6 +94,7 @@ func newManager(store *Store) *Manager {
 	for _, a := range m.cfg.Apps {
 		m.addInstance(a)
 	}
+	m.configRev = store.Revision()
 	return m
 }
 
@@ -182,6 +184,7 @@ func (m *Manager) save() {
 		}
 	}
 	_ = m.store.Save(cfg)
+	m.configRev = m.store.Revision()
 }
 
 func (m *Manager) appList() []AppConfig {
@@ -683,4 +686,102 @@ func (m *Manager) Import(cfg Config) error {
 	m.touch()
 	m.save()
 	return nil
+}
+
+// RefreshFromDisk reloads the config when another program wrote it, and
+// brings the apps in line: new ones appear, changed ones restart, removed
+// ones stop. It reports whether it did anything.
+func (m *Manager) RefreshFromDisk() bool {
+	rev := m.store.Revision()
+	m.mu.Lock()
+	same := rev == m.configRev
+	m.mu.Unlock()
+	if same {
+		return false
+	}
+	cfg, err := m.store.LoadError()
+	if err != nil {
+		// A half-written or broken file: keep running what we have, and wait
+		// for the next write.
+		m.mu.Lock()
+		m.configRev = rev
+		m.mu.Unlock()
+		return false
+	}
+	m.reconcile(cfg)
+	m.mu.Lock()
+	m.configRev = rev
+	m.mu.Unlock()
+	return true
+}
+
+// reconcile adopts a config that came from disk.
+func (m *Manager) reconcile(cfg Config) {
+	var restartIDs []string
+	var removed []*instance
+
+	m.mu.Lock()
+	settings := mergeSettings(cfg.Settings)
+	if settings.LogLines != m.cfg.Settings.LogLines {
+		for _, inst := range m.insts {
+			inst.logs.SetMax(settings.LogLines)
+		}
+	}
+	m.cfg.Settings = settings
+
+	apps := make([]*AppConfig, 0, len(cfg.Apps))
+	order := make([]string, 0, len(cfg.Apps))
+	seen := make(map[string]bool, len(cfg.Apps))
+	for _, a := range cfg.Apps {
+		if a == nil {
+			continue
+		}
+		c := *a
+		normalizeApp(&c)
+		if seen[c.ID] {
+			continue
+		}
+		seen[c.ID] = true
+
+		inst := m.insts[c.ID]
+		if inst == nil {
+			m.addInstance(&c)
+		} else {
+			changed := !sameAppConfig(inst.cfg, c)
+			inst.cfg = c
+			inst.logs.SetFile(filepath.Join(m.store.LogDir(), logFileName(&c)))
+			if changed && (inst.cmd != nil || inst.status.Busy()) {
+				restartIDs = append(restartIDs, c.ID)
+			}
+		}
+		apps = append(apps, &c)
+		order = append(order, c.ID)
+	}
+
+	for id, inst := range m.insts {
+		if seen[id] {
+			continue
+		}
+		removed = append(removed, inst)
+		delete(m.insts, id)
+	}
+
+	m.cfg.Apps = apps
+	m.order = order
+	m.touch()
+	m.save()
+	m.mu.Unlock()
+
+	for _, inst := range removed {
+		m.stopInstance(inst)
+		inst.logs.Close()
+	}
+	for _, id := range restartIDs {
+		m.Restart(id)
+	}
+}
+
+// sameAppConfig reports whether two app entries would start the same process.
+func sameAppConfig(a, b AppConfig) bool {
+	return a == b
 }
