@@ -141,8 +141,8 @@ var english = map[string]string{
 	"开机自启设置失败：":                   "Could not change the login item: ",
 
 	// Backups.
-	"备份配置":   "Back up config",
-	"还原配置":   "Restore config",
+	"备份配置":    "Back up config",
+	"还原配置":    "Restore config",
 	"备份配置到文件": "Save a copy of the config",
 	"从备份文件还原": "Replace the config with a backup",
 	"选择配置备份":  "Choose a config backup",
@@ -151,8 +151,8 @@ var english = map[string]string{
 	"无法读取备份：": "Could not read the backup: ",
 	"还原配置？":   "Restore this backup?",
 	"当前所有应用会先停止，然后替换为备份中的应用。": "Every running app stops, then the backup's apps replace the list.",
-	"还原":      "Restore",
-	"还原完成":    "Backup restored",
+	"还原":   "Restore",
+	"还原完成": "Backup restored",
 
 	// About.
 	"常驻托盘的 Web 应用启动管理器":           "A tray-resident launcher for web apps",

@@ -27,6 +27,7 @@ func (a *uiApp) dialogs() {
 	a.settingsDialog()
 	a.aboutDialog()
 	a.deleteDialog()
+	a.restoreDialog()
 }
 
 func (a *uiApp) formDialog() {
@@ -275,7 +276,9 @@ func (a *uiApp) settingsDialog() {
 				OnClick(a.backupConfig)
 			ui.Button(a.T("还原配置")).Style(stSmallButton).Tooltip(a.T("从备份文件还原")).
 				OnClick(a.restoreConfig)
-			ui.Spacer()
+		})
+
+		ui.Row().Style(s.Justify(s.End), s.Gap(8)).Children(func() {
 			ui.Button(a.T("取消")).Style(stSmallButton).OnClick(func() { a.settings.Set(false) })
 			ui.PrimaryButton(a.T("保存")).Style(s.Padding(5, 16), s.FontSize(12)).OnClick(save)
 		})

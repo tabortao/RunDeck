@@ -101,7 +101,7 @@ func TestSettingsDialogOpens(t *testing.T) {
 	}
 	tr.Advance(0)
 	text := strings.Join(tr.Texts(), "\n")
-	for _, want := range []string{"开机自启", "关闭窗口时最小化到托盘", "日志保留行数", "打开配置目录"} {
+	for _, want := range []string{"开机自启", "关闭窗口时最小化到托盘", "日志保留行数", "打开配置目录", "备份配置", "还原配置", "语言"} {
 		if !strings.Contains(text, want) {
 			t.Fatalf("settings is missing %q:\n%s", want, text)
 		}

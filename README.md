@@ -6,6 +6,8 @@ A **launcher for web apps that lives in the Windows tray**. Pure Go with [MyGo](
 
 The problem it solves: a machine full of Python / Go / Node / whatever-else web apps, each started by double-clicking a `.bat` that flashes a black console window. Starting and stopping is scattered, status is invisible, and a crash goes unnoticed.
 
+![RunDeck](docs/images/UI-en.webp)
+
 Project home: <https://github.com/tabortao/RunDeck>
 
 ## Features
@@ -18,6 +20,7 @@ Project home: <https://github.com/tabortao/RunDeck>
 - **Status and logs** — the table shows state, PID, uptime, autostart and restart policy; the log pane appends lines live and follows the tail. ANSI colors are stripped, `\r` progress lines rewrite themselves, and **GBK (cp936) output is decoded to UTF-8 line by line**, so Chinese logs read correctly. A log left in the old encoding is rotated to `.log.1` on the next write.
 - **A URL per app** — fill one in and open the project's page in the default browser from the table with one click.
 - **Crash restart** — never / on failure / always, with a delay and a cap.
+- **Config backups** — Settings writes a copy of `config.json` wherever you like, and restores one: running apps stop first, then the backup replaces the list.
 - **Chinese and English** — the globe at the top right switches the whole interface; the choice is saved, and Settings offers it too.
 - **Themes** — light, dark, or follow the system; settings rows read "title + hint + control"; chosen rows use a soft tint so text stays readable in both themes.
 - **An About page** — icon, version, one line, and the project link, without config paths or other implementation details.
