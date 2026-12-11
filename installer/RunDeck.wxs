@@ -1,0 +1,80 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- RunDeck per-user installer: no admin prompt, installs under
+     %LOCALAPPDATA%\Programs\RunDeck with a Start menu shortcut. -->
+<Wix xmlns="http://schemas.microsoft.com/wix/2006/wi">
+  <Product Id="*"
+           Name="RunDeck"
+           Language="2052"
+           Version="$(var.Version)"
+           Manufacturer="RunDeck"
+           UpgradeCode="7C3F0B62-9E4A-4E1B-9E4F-2B4C6D8A1F35">
+
+    <Package InstallerVersion="500"
+             Compressed="yes"
+             InstallScope="perUser"
+             Platform="x64"
+             Description="常驻托盘的 Web 应用启动管理器"
+             Comments="RunDeck" />
+
+    <MajorUpgrade DowngradeErrorMessage="已经安装了更新的 RunDeck 版本，请先卸载。" />
+    <MediaTemplate EmbedCab="yes" />
+
+    <Property Id="ARPPRODUCTICON" Value="AppIcon" />
+    <Icon Id="AppIcon" SourceFile="..\assets\rundeck.ico" />
+
+    <Directory Id="TARGETDIR" Name="SourceDir">
+      <Directory Id="LocalAppDataFolder">
+        <Directory Id="ProgramsFolder" Name="Programs">
+          <Directory Id="INSTALLFOLDER" Name="RunDeck" />
+        </Directory>
+      </Directory>
+      <Directory Id="ProgramMenuFolder">
+        <Directory Id="AppShortcutFolder" Name="RunDeck" />
+      </Directory>
+      <Directory Id="DesktopFolder" />
+    </Directory>
+
+    <DirectoryRef Id="INSTALLFOLDER">
+      <Component Id="MainExecutable" Guid="0E8D8C41-9A6B-4C2E-8F0B-6D2B7A9C4E11">
+        <File Id="RunDeckExe"
+              Source="..\dist\RunDeck.exe"
+              Name="RunDeck.exe"
+              KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="AppShortcutFolder">
+      <Component Id="StartMenuShortcut" Guid="1B7F4E22-5C3D-4A8E-9B61-3E5A8C6D2F42">
+        <Shortcut Id="StartMenuLink"
+                  Name="RunDeck"
+                  Description="Web 应用启动管理器"
+                  Target="[INSTALLFOLDER]RunDeck.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RemoveFolder Id="RemoveAppShortcutFolder" On="uninstall" />
+        <RegistryValue Root="HKCU" Key="Software\RunDeck" Name="StartMenu" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <DirectoryRef Id="DesktopFolder">
+      <Component Id="DesktopShortcut" Guid="2C4A9D33-6E5F-4B1A-8C72-4F6B9E7A3D53">
+        <Shortcut Id="DesktopLink"
+                  Name="RunDeck"
+                  Description="Web 应用启动管理器"
+                  Target="[INSTALLFOLDER]RunDeck.exe"
+                  WorkingDirectory="INSTALLFOLDER"
+                  Icon="AppIcon" />
+        <RegistryValue Root="HKCU" Key="Software\RunDeck" Name="Desktop" Type="integer" Value="1" KeyPath="yes" />
+      </Component>
+    </DirectoryRef>
+
+    <Feature Id="Main" Title="RunDeck" Level="1" Display="expand"
+             Description="RunDeck 程序与快捷方式">
+      <ComponentRef Id="MainExecutable" />
+      <ComponentRef Id="StartMenuShortcut" />
+      <ComponentRef Id="DesktopShortcut" />
+    </Feature>
+
+    <UIRef Id="WixUI_Minimal" />
+  </Product>
+</Wix>

@@ -1,0 +1,29 @@
+# 构建产物
+/dist/
+*.exe
+*~
+*.msi
+*.wixpdb
+*.wixobj
+*.syso
+/installer/obj/
+
+# 开发用的测试程序
+/dev/bin/
+
+# Go
+*.test
+*.out
+
+# 编辑器与系统
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+# WorkBuddy 项目数据（本地保留，不入库）
+.workbuddy/
+
+# 运行期文件
+logs/
+*.log
